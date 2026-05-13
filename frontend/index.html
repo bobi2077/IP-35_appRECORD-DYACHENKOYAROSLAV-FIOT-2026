@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ActiveSpace — Бронювання спортивних майданчиків</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">⚽ <span>Active</span>Space</div>
+  <button class="burger" id="burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="nav" id="nav">
+    <a href="#" data-page="home" class="active">🏠 Головна</a>
+    <a href="#" data-page="catalog">🏆 Каталог</a>
+    <a href="#" data-page="bookings" id="nav-bookings" class="hidden-element">📋 Мої бронювання</a>
+    <a href="#" data-page="admin" id="nav-admin" class="hidden-element">⚙️ Адмін</a>
+    <a href="#" class="btn-login" id="btn-auth">Увійти</a>
+  </nav>
+</header>
+
+<div class="page active" id="page-home">
+  <section class="hero">
+    <h1>Бронюй <span>спорт</span> легко!</h1>
+    <p>Знаходь вільні корти, поля та зали. Бронюй онлайн за кілька кліків без дзвінків та черг.</p>
+    <button class="btn-cta" data-page="catalog">🔍 Переглянути майданчики</button>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Як це <span>працює</span></h2>
+    <div class="cards-grid text-center">
+      <div class="card p-32">
+        <div class="step-icon">🔍</div>
+        <h3>1. Знайди</h3>
+        <p class="step-desc">Обери вид спорту, дату та зручний час</p>
+      </div>
+      <div class="card p-32">
+        <div class="step-icon">📅</div>
+        <h3>2. Забронюй</h3>
+        <p class="step-desc">Підтверди слот — ми миттєво заблокуємо його для тебе</p>
+      </div>
+      <div class="card p-32">
+        <div class="step-icon">✅</div>
+        <h3>3. Грай!</h3>
+        <p class="step-desc">Приходь у вказаний час і насолоджуйся грою</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="page" id="page-catalog">
+  <section class="section">
+    <h2 class="section-title">🏆 Каталог <span>майданчиків</span></h2>
+    <div class="filters" id="filters"></div>
+    <div class="cards-grid" id="venues-grid"></div>
+  </section>
+</div>
+
+<div class="page" id="page-bookings">
+  <section class="section">
+    <h2 class="section-title">📋 Мої <span>бронювання</span></h2>
+    <div id="bookings-container"></div>
+  </section>
+</div>
+
+<div class="page" id="page-admin">
+  <section class="section">
+    <h2 class="section-title">⚙️ Панель <span>адміністратора</span></h2>
+
+    <h3 class="mb-16">Додати майданчик</h3>
+    <div class="modal admin-modal">
+      <div class="form-group">
+        <label>Назва</label>
+        <input type="text" id="admin-name" placeholder="Тенісний корт Еліт">
+      </div>
+      <div class="grid-2-col">
+        <div class="form-group">
+          <label>Вид спорту</label>
+          <select id="admin-sport">
+            <option value="tennis">Теніс</option>
+            <option value="football">Футбол</option>
+            <option value="basketball">Баскетбол</option>
+            <option value="yoga">Йога</option>
+            <option value="volleyball">Волейбол</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ціна (грн/год)</label>
+          <input type="number" id="admin-price" placeholder="500">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Покриття / Опис</label>
+        <input type="text" id="admin-desc" placeholder="Хард, критий, освітлення">
+      </div>
+      <button class="btn-confirm" id="btn-add-venue">➕ Додати майданчик</button>
+    </div>
+
+    <h3 class="mb-16">Розклад на сьогодні</h3>
+    <div class="table-responsive">
+      <table class="schedule-table" id="schedule-table">
+        <thead><tr><th>Майданчик</th><th>09:00</th><th>10:00</th><th>11:00</th><th>12:00</th><th>13:00</th><th>14:00</th><th>15:00</th><th>16:00</th><th>17:00</th><th>18:00</th><th>19:00</th><th>20:00</th><th>21:00</th></tr></thead>
+        <tbody id="schedule-body"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="modal-overlay" id="modal-booking">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-booking')">&times;</button>
+    <h2 id="booking-venue-name">Бронювання</h2>
+    <div class="form-group">
+      <label>Дата</label>
+      <input type="date" id="booking-date">
+    </div>
+    <div class="form-group">
+      <label>Час початку</label>
+      <select id="booking-start"></select>
+    </div>
+    <div class="form-group">
+      <label>Тривалість</label>
+      <select id="booking-duration">
+        <option value="1">1 година</option>
+        <option value="2">2 години</option>
+        <option value="3">3 години</option>
+      </select>
+    </div>
+    <div class="price-summary" id="price-summary">
+      <div class="price-row"><span>Базова ціна:</span><span id="ps-base">—</span></div>
+      <div class="price-row hidden-element flex-row" id="ps-prime-row"><span>Прайм-тайм (+20%):</span><span id="ps-prime">—</span></div>
+      <div class="price-row total"><span>Разом:</span><span id="ps-total">—</span></div>
+      <div class="prime-note hidden-element" id="prime-note">⚠️ Прайм-тайм: 18:00–22:00 та вихідні (+20%)</div>
+    </div>
+    <button class="btn-confirm" id="btn-confirm-booking">✅ Підтвердити бронювання</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-auth">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-auth')">&times;</button>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="login">Вхід</button>
+      <button class="tab-btn" data-tab="register">Реєстрація</button>
+    </div>
+    <div id="tab-login">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" id="login-pass" placeholder="********">
+      </div>
+      <button class="btn-confirm" id="btn-login">Увійти</button>
+      <p class="auth-demo-text">Демо: admin@test.com / будь-який пароль = адмін</p>
+    </div>
+    <div id="tab-register" class="hidden-element">
+      <div class="form-group">
+        <label>Ім'я</label>
+        <input type="text" id="reg-name" placeholder="Ярослав">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" id="reg-pass" placeholder="Мінімум 6 символів">
+      </div>
+      <button class="btn-confirm" id="btn-register">Зареєструватися</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer class="footer">
+  &copy; 2026 ActiveSpace. Бронювання спортивних майданчиків. Усі права захищено.
+</footer>
+
+<script src="script.js" defer></script>
+</body>
+</html>
